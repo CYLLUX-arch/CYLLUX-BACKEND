@@ -48,6 +48,7 @@ const createProduct = async (req, res) => {
       name,
       description,
       price,
+      compare_at_price,
       stock_quantity,
       category_id,
       image_url
@@ -79,6 +80,7 @@ const createProduct = async (req, res) => {
       name,
       description,
       price,
+      compare_at_price: compare_at_price || null,
       stock_quantity: stock_quantity || 0,
       category_id: category_id || null,
       image_url: image_url || null
@@ -108,7 +110,7 @@ const updateProduct = async (req, res) => {
 
     const allowedFields = [
       'name', 'description', 'price',
-      'stock_quantity', 'category_id', 'image_url'
+      'compare_at_price', 'stock_quantity', 'category_id', 'image_url'
     ];
 
     // Only update fields that were sent

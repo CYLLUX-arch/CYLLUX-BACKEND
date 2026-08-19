@@ -313,6 +313,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 3000);
   }
 
+  window.showToast = showToast;
+
   // ===== SMOOTH SCROLL FOR ANCHOR LINKS =====
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

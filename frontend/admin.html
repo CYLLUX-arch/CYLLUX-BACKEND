@@ -323,7 +323,7 @@
 
       cancelBtn.addEventListener('click', resetForm);
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         const price = parseFloat(priceField.value);
@@ -346,17 +346,22 @@
           image: currentImageData || null
         };
 
-        if (idField.value) {
-          CylluxStore.updateProduct(idField.value, payload);
-          if (typeof showToast === 'function') showToast('Product updated');
-        } else {
-          CylluxStore.addProduct(payload);
-          if (typeof showToast === 'function') showToast('Product added to your catalog');
-        }
+        try {
+          if (idField.value) {
+            await CylluxStore.updateProductApi(idField.value, payload);
+            if (typeof showToast === 'function') showToast('Product updated');
+          } else {
+            await CylluxStore.createProductApi(payload);
+            if (typeof showToast === 'function') showToast('Product added to your catalog');
+          }
 
-        resetForm();
-        renderTable();
-        CylluxStore.renderProductGrid();
+          resetForm();
+          await CylluxStore.fetchProductsFromApi();
+          renderTable();
+          CylluxStore.renderProductGrid();
+        } catch (error) {
+          if (typeof showToast === 'function') showToast(error.message || 'Unable to save product');
+        }
       });
 
       function editProduct(id) {
@@ -383,14 +388,18 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function deleteProductConfirm(id) {
+      async function deleteProductConfirm(id) {
         const p = CylluxStore.getProduct(id);
         if (!p) return;
         if (confirm('Delete "' + p.name + '"? This cannot be undone.')) {
-          CylluxStore.deleteProduct(id);
-          renderTable();
-          CylluxStore.renderProductGrid();
-          if (typeof showToast === 'function') showToast('Product deleted');
+          try {
+            await CylluxStore.deleteProductApi(id);
+            renderTable();
+            CylluxStore.renderProductGrid();
+            if (typeof showToast === 'function') showToast('Product deleted');
+          } catch (error) {
+            if (typeof showToast === 'function') showToast(error.message || 'Unable to delete product');
+          }
         }
       }
 
@@ -448,7 +457,10 @@
         });
       }
 
-      renderTable();
+      document.addEventListener('DOMContentLoaded', async function () {
+        await CylluxStore.fetchProductsFromApi();
+        renderTable();
+      });
     })();
   </script>
 </body>

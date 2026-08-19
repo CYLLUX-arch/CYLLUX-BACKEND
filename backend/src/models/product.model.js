@@ -47,13 +47,13 @@ const productModel = {
   },
 
   // Create product
-  createProduct: async ({ name, description, price, stock_quantity, category_id, image_url }) => {
+  createProduct: async ({ name, description, price, compare_at_price, stock_quantity, category_id, image_url }) => {
     const result = await pool.query(
       `INSERT INTO products 
-        (name, description, price, stock_quantity, category_id, image_url)
-       VALUES ($1, $2, $3, $4, $5, $6)
+        (name, description, price, compare_at_price, stock_quantity, category_id, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [name, description, price, stock_quantity, category_id, image_url]
+      [name, description, price, compare_at_price, stock_quantity, category_id, image_url]
     );
     return result.rows[0];
   },

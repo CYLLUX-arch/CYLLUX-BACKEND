@@ -307,6 +307,17 @@
       });
     });
 
+    function getSelectedPaymentMethod() {
+      const selected = document.querySelector('.payment-option.selected input[name="payment"]');
+      return selected ? selected.value : 'card';
+    }
+
+    function redirectToLogin() {
+      const loginUrl = new URL('account.html', window.location.href);
+      loginUrl.searchParams.set('returnTo', 'checkout.html');
+      window.location.href = loginUrl.toString();
+    }
+
     function updateTotal() {
       const selected = document.querySelector('.delivery-option.selected');
       const shippingText = selected ? selected.querySelector('.delivery-option-price').textContent : '$0';
@@ -314,23 +325,64 @@
       CylluxStore.updateCheckoutTotals(shipping);
     }
 
+    function getShippingAddress() {
+      const addressSection = document.querySelector('.checkout-page .checkout-section');
+      if (!addressSection) return '';
+
+      const inputs = Array.from(addressSection.querySelectorAll('input, select, textarea'))
+        .map(function (field) { return field.value.trim(); })
+        .filter(Boolean);
+
+      return inputs.join(', ');
+    }
+
     // Place order
-    document.getElementById('placeOrderBtn').addEventListener('click', function() {
+    document.getElementById('placeOrderBtn').addEventListener('click', async function() {
       const cart = CylluxStore.getCart();
       if (!cart.length) {
         if (typeof showToast === 'function') showToast('Your cart is empty');
         return;
       }
+      if (!CylluxStore.getAuthToken()) {
+        if (typeof showToast === 'function') showToast('Please sign in to complete payment');
+        redirectToLogin();
+        return;
+      }
+
+      const paymentMethod = getSelectedPaymentMethod();
       const btn = this;
-      btn.textContent = 'Processing...';
+      btn.textContent = paymentMethod === 'card' ? 'Redirecting to payment...' : 'Processing...';
       btn.disabled = true;
-      setTimeout(() => {
-        const orderId = CylluxStore.placeOrder();
-        document.getElementById('orderId').textContent = orderId;
-        document.getElementById('successModal').classList.add('open');
-        document.body.style.overflow = 'hidden';
-        btn.textContent = 'Place Order';
-        btn.disabled = false;
+      setTimeout(async () => {
+        try {
+          const orderId = await CylluxStore.placeOrder(getShippingAddress(), { requireBackend: true });
+          if (!orderId) {
+            throw new Error('Unable to create order');
+          }
+
+          if (paymentMethod === 'card') {
+            const payment = await CylluxStore.initializePayment(orderId);
+            const paymentUrl = payment && (payment.payment_url || payment.authorization_url);
+            if (!paymentUrl) {
+              throw new Error('Payment gateway unavailable');
+            }
+            window.location.href = paymentUrl;
+            return;
+          }
+
+          document.getElementById('orderId').textContent = orderId;
+          document.getElementById('successModal').classList.add('open');
+          document.body.style.overflow = 'hidden';
+        } catch (error) {
+          if (error && (error.status === 401 || error.code === 'AUTH_REQUIRED')) {
+            redirectToLogin();
+            return;
+          }
+          if (typeof showToast === 'function') showToast(error.message || 'Unable to place order');
+        } finally {
+          btn.textContent = 'Place Order';
+          btn.disabled = false;
+        }
       }, 1500);
     });
 

@@ -15,6 +15,19 @@
     .account-page h1 { font-size: 28px; font-weight: 800; margin-bottom: 32px; }
     .account-layout { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: start; }
     .account-sidebar { position: sticky; top: 100px; }
+    .auth-panel { margin-bottom: 32px; padding: 28px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0.15)); box-shadow: var(--shadow-md); }
+    .auth-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .auth-panel-header h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .auth-panel-header p { color: var(--color-text-secondary); font-size: 14px; }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .auth-card { padding: 20px; border-radius: var(--radius-lg); background: var(--color-bg); border: 1px solid var(--color-border-light); }
+    .auth-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .auth-card .form-group { margin-bottom: 14px; }
+    .auth-card input { width: 100%; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-elevated); font-size: 14px; }
+    .auth-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .account-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--color-bg-elevated); border: 1px solid var(--color-border-light); }
+    .account-banner strong { display: block; font-size: 15px; }
+    .account-banner span { font-size: 13px; color: var(--color-text-secondary); }
     .account-nav { display: flex; flex-direction: column; gap: 4px; }
     .account-nav a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--color-text-secondary); transition: all 0.15s; }
     .account-nav a:hover, .account-nav a.active { background: var(--color-bg-elevated); color: var(--color-text); }
@@ -46,11 +59,54 @@
     .wishlist-remove:hover { color: var(--color-sale); }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+    .account-theme .header.scrolled {
+      background: rgba(10, 10, 10, 0.94);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .account-theme .header.scrolled .nav-link,
+    .account-theme .header.scrolled .icon-btn,
+    .account-theme .header.scrolled .mobile-menu-btn {
+      color: #fff;
+    }
+    .account-theme .header.scrolled .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .account-theme .header.scrolled .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .account-theme .header.scrolled .logo text {
+      fill: #fff;
+    }
+    .account-theme .footer {
+      background: #090909;
+      color: rgba(255, 255, 255, 0.82);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .account-theme .footer .footer-logo,
+    .account-theme .footer .footer-col h6,
+    .account-theme .footer .footer-bottom span {
+      color: #fff;
+    }
+    .account-theme .footer .footer-desc,
+    .account-theme .footer .footer-col a {
+      color: rgba(255, 255, 255, 0.66);
+    }
+    .account-theme .footer .footer-col a:hover,
+    .account-theme .footer .footer-social a:hover {
+      color: #fff;
+    }
+    .account-theme .footer .footer-social a {
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.04);
+    }
     @media (max-width: 1024px) { .account-layout { grid-template-columns: 1fr; } .account-sidebar { position: static; margin-bottom: 24px; } .account-nav { flex-direction: row; overflow-x: auto; } .wishlist-grid { grid-template-columns: repeat(2, 1fr); } .order-row { grid-template-columns: 1fr; gap: 8px; } }
+    @media (max-width: 768px) { .auth-grid { grid-template-columns: 1fr; } .account-banner { flex-direction: column; align-items: flex-start; } }
     @media (max-width: 480px) { .wishlist-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
+<body class="account-theme">
 
   <header class="header scrolled" id="header">
     <div class="header-inner">
@@ -98,13 +154,44 @@
   <section class="account-page">
     <div class="container">
       <h1>My Account</h1>
+      <div class="auth-panel" id="authPanel">
+        <div class="auth-panel-header">
+          <div>
+            <h3>Sign in to your account</h3>
+            <p>Log in to sync your orders, unlock admin access, and keep everything connected to the backend.</p>
+          </div>
+          <button class="btn btn-outline" id="logoutBtn" type="button" style="display:none;">Sign Out</button>
+        </div>
+        <div class="auth-grid">
+          <form class="auth-card" id="loginForm">
+            <h4>Login</h4>
+            <div class="form-group"><input type="email" id="loginEmail" placeholder="Email address" required></div>
+            <div class="form-group"><input type="password" id="loginPassword" placeholder="Password" required></div>
+            <div class="auth-actions"><button type="submit" class="btn btn-primary">Login</button></div>
+          </form>
+          <form class="auth-card" id="registerForm">
+            <h4>Create Account</h4>
+            <div class="form-group"><input type="text" id="registerName" placeholder="Full name" required></div>
+            <div class="form-group"><input type="email" id="registerEmail" placeholder="Email address" required></div>
+            <div class="form-group"><input type="password" id="registerPassword" placeholder="Password" required></div>
+            <div class="auth-actions"><button type="submit" class="btn btn-outline">Register</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="account-banner" id="accountBanner">
+        <div>
+          <strong id="accountName">Guest</strong>
+          <span id="accountEmail">Sign in to see your profile details.</span>
+        </div>
+        <div><span id="accountRole">Visitor</span></div>
+      </div>
       <div class="account-layout">
         <aside class="account-sidebar">
           <div class="account-card">
-            <div class="account-avatar">JD</div>
+            <div class="account-avatar" id="accountAvatar">G</div>
             <div class="account-card-info">
-              <h4>John Doe</h4>
-              <p>john.doe@example.com</p>
+              <h4 id="sidebarAccountName">Guest</h4>
+              <p id="sidebarAccountEmail">guest@example.com</p>
             </div>
           </div>
           <nav class="account-nav">
@@ -243,19 +330,133 @@
   <script src="store.js"></script>
   <script src="main.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      CylluxStore.renderAccountOverview();
-    });
+    document.addEventListener('DOMContentLoaded', async function() {
+      const authPanel = document.getElementById('authPanel');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
 
-    document.querySelectorAll('.account-nav a').forEach(link => {
-      link.addEventListener('click', function(e) {
+      function getSafeReturnUrl() {
+        if (!returnTo || /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(returnTo) || returnTo.startsWith('//')) {
+          return '';
+        }
+        return returnTo;
+      }
+
+      function setProfile(user) {
+        const name = user && (user.name || user.email) ? (user.name || user.email) : 'Guest';
+        const email = user && user.email ? user.email : 'Sign in to see your profile details.';
+        const role = user && user.role ? user.role : 'Visitor';
+        const avatarUrl = user && CylluxStore.getUserAvatarUrl ? CylluxStore.getUserAvatarUrl(user) : '';
+
+        document.getElementById('accountName').textContent = name;
+        document.getElementById('accountEmail').textContent = email;
+        document.getElementById('accountRole').textContent = role;
+        document.getElementById('accountAvatar').innerHTML = avatarUrl
+          ? '<img class="cy-user-avatar" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;" src="' + avatarUrl + '" alt="' + name + ' profile image">'
+          : 'G';
+        document.getElementById('sidebarAccountName').textContent = name;
+        document.getElementById('sidebarAccountEmail').textContent = email;
+        if (typeof CylluxStore.renderUserShell === 'function') {
+          CylluxStore.renderUserShell();
+        }
+      }
+
+      async function refreshFromBackend() {
+        if (!CylluxStore.getAuthToken()) {
+          authPanel.style.display = '';
+          logoutBtn.style.display = 'none';
+          setProfile(null);
+          CylluxStore.renderAccountOverview();
+          return;
+        }
+
+        try {
+          const user = await CylluxStore.syncUserFromApi();
+          await CylluxStore.syncOrdersFromApi();
+          authPanel.style.display = 'none';
+          logoutBtn.style.display = '';
+          setProfile(user || CylluxStore.getStoredUser());
+          CylluxStore.renderAccountOverview();
+        } catch (error) {
+          authPanel.style.display = '';
+          logoutBtn.style.display = 'none';
+          if (typeof window.showToast === 'function') {
+            window.showToast('Session expired. Please sign in again.');
+          }
+          setProfile(null);
+        }
+      }
+
+      loginForm.addEventListener('submit', async function(e) {
         e.preventDefault();
-        document.querySelectorAll('.account-nav a').forEach(l => l.classList.remove('active'));
-        this.classList.add('active');
-        const tab = this.dataset.tab;
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        document.getElementById('tab-' + tab).classList.add('active');
+        try {
+          await CylluxStore.login(
+            document.getElementById('loginEmail').value.trim(),
+            document.getElementById('loginPassword').value
+          );
+          if (typeof window.showToast === 'function') {
+            window.showToast('Welcome back');
+          }
+          this.reset();
+          await refreshFromBackend();
+          const nextUrl = getSafeReturnUrl();
+          if (nextUrl) {
+            window.location.href = nextUrl;
+          }
+        } catch (error) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(error.message || 'Login failed');
+          }
+        }
       });
+
+      registerForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        try {
+          await CylluxStore.register(
+            document.getElementById('registerName').value.trim(),
+            document.getElementById('registerEmail').value.trim(),
+            document.getElementById('registerPassword').value
+          );
+          if (typeof window.showToast === 'function') {
+            window.showToast('Account created');
+          }
+          this.reset();
+          await refreshFromBackend();
+          const nextUrl = getSafeReturnUrl();
+          if (nextUrl) {
+            window.location.href = nextUrl;
+          }
+        } catch (error) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(error.message || 'Registration failed');
+          }
+        }
+      });
+
+      logoutBtn.addEventListener('click', function() {
+        CylluxStore.logout();
+        authPanel.style.display = '';
+        logoutBtn.style.display = 'none';
+        setProfile(null);
+        CylluxStore.renderAccountOverview();
+      });
+
+      document.querySelectorAll('.account-nav a').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          document.querySelectorAll('.account-nav a').forEach(l => l.classList.remove('active'));
+          this.classList.add('active');
+          const tab = this.dataset.tab;
+          document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+          document.getElementById('tab-' + tab).classList.add('active');
+        });
+      });
+
+      setProfile(CylluxStore.getStoredUser());
+      await refreshFromBackend();
     });
   </script>
 </body>

@@ -1,3 +1,4 @@
+const path = require('path');
 require('./config/loadEnv')();
 
 const express = require('express');
@@ -29,7 +30,12 @@ app.use(
         allowedOrigins.push(process.env.CLIENT_URL);
       }
 
-      if (!origin || allowedOrigins.includes(origin)) {
+      const isLocalhostOrigin =
+        /^https?:\/\/localhost(?::\d+)?$/.test(origin || '') ||
+        /^https?:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin || '') ||
+        /^https?:\/\/\[::1\](?::\d+)?$/.test(origin || '');
+
+      if (!origin || allowedOrigins.includes(origin) || isLocalhostOrigin) {
         callback(null, true);
         return;
       }
@@ -53,11 +59,12 @@ app.use(
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(mongoSanitize());
 app.use(xss());
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 
 app.use('/api/', apiLimiter);
 app.use('/api/auth', authLimiter);
 
-app.get('/', (req, res) => {
+app.get('/api', (req, res) => {
   res.json({ message: 'API is running' });
 });
 

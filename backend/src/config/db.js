@@ -64,6 +64,7 @@ const defaultProducts = [
     name: 'Article Hanson Sofa',
     categorySlug: 'seating',
     price: 800,
+    compare_at_price: 1000,
     stock_quantity: 8,
     description: 'A clean, mid-century style 2-seater sofa with soft chenille upholstery and a compact footprint.',
     image_url: 'https://www.preciselighting.ng/cdn/shop/files/ModularFabricSectionalSofa-studio_white-1771944285661_1.png?v=1778145202&width=823',
@@ -72,6 +73,7 @@ const defaultProducts = [
     name: 'Philips Hue A19 Starter Kit',
     categorySlug: 'lighting',
     price: 97.49,
+    compare_at_price: 119.99,
     stock_quantity: 20,
     description: 'Two smart LED bulbs with the Hue Bridge for app control, color tuning, and scene automation.',
     image_url: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=1200&q=80',
@@ -80,6 +82,7 @@ const defaultProducts = [
     name: 'IKEA FÄRGKLAR Dinnerware Set',
     categorySlug: 'ceramics',
     price: 59.99,
+    compare_at_price: 74.99,
     stock_quantity: 15,
     description: 'An 18-piece ceramic dinnerware set with a smooth finish that works for everyday dining.',
     image_url: 'https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=1200&q=80',
@@ -88,6 +91,7 @@ const defaultProducts = [
     name: 'IKEA LACK Side Table',
     categorySlug: 'tables',
     price: 7.99,
+    compare_at_price: 9.99,
     stock_quantity: 40,
     description: 'A lightweight side table that works as a compact living room table, nightstand, or accent piece.',
     image_url: 'https://images.unsplash.com/photo-1494526585095-c41746248156?w=1200&q=80',
@@ -96,6 +100,7 @@ const defaultProducts = [
     name: 'Samsung Bespoke AI 4-Door French Door',
     categorySlug: 'appliances',
     price: 3599,
+    compare_at_price: 4199,
     stock_quantity: 3,
     description: 'A premium smart refrigerator with flexible storage, beverage center features, and a sleek finish.',
     image_url: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=1200&q=80',
@@ -104,6 +109,7 @@ const defaultProducts = [
     name: 'TCL QM6K 65-inch TV',
     categorySlug: 'tvs',
     price: 499.99,
+    compare_at_price: 699.99,
     stock_quantity: 10,
     description: 'A 65-inch Mini-LED TV with strong brightness, 4K resolution, and gaming-friendly features.',
     image_url: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=1200&q=80',
@@ -112,6 +118,7 @@ const defaultProducts = [
     name: 'Better Homes & Gardens Wallpaper',
     categorySlug: 'wallpaper',
     price: 30,
+    compare_at_price: 39.99,
     stock_quantity: 25,
     description: 'A peel-and-stick wallpaper roll for quick accent walls, rental upgrades, and room refreshes.',
     image_url: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=80',
@@ -120,6 +127,7 @@ const defaultProducts = [
     name: 'Kohler Cursiva Single Bowl Sink',
     categorySlug: 'sink',
     price: 399,
+    compare_at_price: 499,
     stock_quantity: 12,
     description: 'A contemporary kitchen sink with a deep basin and premium stainless-steel construction.',
     image_url: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&q=80',
@@ -128,6 +136,7 @@ const defaultProducts = [
     name: 'Feather River Smart Glass Front Door',
     categorySlug: 'doors',
     price: 798,
+    compare_at_price: 999,
     stock_quantity: 4,
     description: 'A modern smart glass front door with privacy control and a polished architectural look.',
     image_url: 'https://images.unsplash.com/photo-1529421308418-eab98863cee7?w=1200&q=80',
@@ -136,29 +145,118 @@ const defaultProducts = [
     name: 'Canon EOS R50 V',
     categorySlug: 'camera',
     price: 649,
+    compare_at_price: 799,
     stock_quantity: 7,
     description: 'A compact creator camera with 4K video, fast autofocus, and a lightweight mirrorless body.',
     image_url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200&q=80',
   },
+  {
+    name: 'Sony WH-1000XM5 Headphones',
+    categorySlug: 'tech',
+    price: 329,
+    compare_at_price: 399,
+    stock_quantity: 14,
+    description: 'Premium noise-canceling headphones with all-day comfort, rich sound, and smart adaptive audio.',
+    image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200&q=80',
+  },
+  {
+    name: 'Dyson V15 Detect Vacuum',
+    categorySlug: 'appliances',
+    price: 599,
+    compare_at_price: 749,
+    stock_quantity: 9,
+    description: 'A cordless vacuum with laser dust detection, strong suction, and a high-torque cleaner head.',
+    image_url: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?w=1200&q=80',
+  },
+  {
+    name: 'Ninja Foodi Smart Oven',
+    categorySlug: 'appliances',
+    price: 249,
+    compare_at_price: 299,
+    stock_quantity: 11,
+    description: 'A countertop smart oven that air fries, roasts, bakes, and dehydrates with precise temperature control.',
+    image_url: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&q=80',
+  },
+  {
+    name: 'West Elm Accent Chair',
+    categorySlug: 'seating',
+    price: 449,
+    compare_at_price: 579,
+    stock_quantity: 6,
+    description: 'A soft boucle accent chair with a clean silhouette and a sturdy hardwood frame.',
+    image_url: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=80',
+  },
+  {
+    name: 'Philips Smart Table Lamp',
+    categorySlug: 'lighting',
+    price: 89,
+    compare_at_price: 119,
+    stock_quantity: 18,
+    description: 'A dimmable smart lamp with app control, warm-to-cool lighting, and a modern matte finish.',
+    image_url: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe84?w=1200&q=80',
+  },
+  {
+    name: 'KitchenAid Stand Mixer',
+    categorySlug: 'appliances',
+    price: 379,
+    compare_at_price: 449,
+    stock_quantity: 8,
+    description: 'A durable stand mixer for baking and meal prep with multiple speed settings and a classic profile.',
+    image_url: 'https://images.unsplash.com/photo-1519864600265-abb23847ef2c?w=1200&q=80',
+  },
 ];
 
 function buildConnectionConfig() {
-  if (process.env.DATABASE_URL) {
-    return {
-      connectionString: process.env.DATABASE_URL,
-      ssl: {
-        rejectUnauthorized: false,
-      },
-    };
+  const sslMode = String(process.env.DB_SSL || '').toLowerCase();
+  const hasExplicitSslSetting = sslMode === 'true' || sslMode === 'false';
+
+  function shouldUseSsl(connectionString) {
+    if (hasExplicitSslSetting) {
+      return sslMode === 'true';
+    }
+
+    if (!connectionString) {
+      return false;
+    }
+
+    try {
+      const parsed = new URL(connectionString);
+      const host = (parsed.hostname || '').toLowerCase();
+      return !['localhost', '127.0.0.1', '::1'].includes(host);
+    } catch (error) {
+      return false;
+    }
   }
 
-  return {
+  if (process.env.DATABASE_URL) {
+    const config = {
+      connectionString: process.env.DATABASE_URL,
+    };
+
+    if (shouldUseSsl(process.env.DATABASE_URL)) {
+      config.ssl = {
+        rejectUnauthorized: false,
+      };
+    }
+
+    return config;
+  }
+
+  const config = {
     host: process.env.PGHOST || 'localhost',
     port: Number(process.env.PGPORT || 5432),
     user: process.env.PGUSER || 'postgres',
     password: process.env.PGPASSWORD || '$alphabet$',
     database: process.env.PGDATABASE || 'postgres',
   };
+
+  if (shouldUseSsl()) {
+    config.ssl = {
+      rejectUnauthorized: false,
+    };
+  }
+
+  return config;
 }
 
 const pool = new Pool(buildConnectionConfig());
@@ -208,6 +306,13 @@ async function migrateProductSchema() {
     await pool.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;');
   }
 
+  await pool.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS compare_at_price NUMERIC(10, 2);');
+  await pool.query(`
+    UPDATE products
+    SET compare_at_price = ROUND((price * 1.2)::numeric, 2)
+    WHERE compare_at_price IS NULL;
+  `);
+
   await pool.query('ALTER TABLE products ALTER COLUMN name TYPE VARCHAR(200);');
   await pool.query('ALTER TABLE products ALTER COLUMN description DROP NOT NULL;');
   await pool.query('ALTER TABLE products ALTER COLUMN price TYPE NUMERIC(10, 2) USING price::NUMERIC(10, 2);');
@@ -238,9 +343,11 @@ async function initializeDatabase() {
       email VARCHAR(150) UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       role VARCHAR(20) DEFAULT 'customer',
+      avatar_url TEXT,
       created_at TIMESTAMP DEFAULT NOW()
     );
   `);
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;');
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS addresses (
@@ -276,6 +383,7 @@ async function initializeDatabase() {
       name VARCHAR(200) NOT NULL,
       description TEXT,
       price NUMERIC(10, 2) NOT NULL,
+      compare_at_price NUMERIC(10, 2),
       stock_quantity INTEGER DEFAULT 0,
       category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
       image_url TEXT,
@@ -343,50 +451,48 @@ async function initializeDatabase() {
       );
     }
 
-    const productCountResult = await pool.query('SELECT COUNT(*)::INT AS count FROM products;');
+    for (const product of defaultProducts) {
+      const categoryResult = await pool.query(
+        'SELECT id FROM categories WHERE slug = $1 LIMIT 1',
+        [product.categorySlug]
+      );
 
-    if (Number(productCountResult.rows[0]?.count || 0) === 0) {
-      for (const product of defaultProducts) {
-        const categoryResult = await pool.query(
-          'SELECT id FROM categories WHERE slug = $1 LIMIT 1',
-          [product.categorySlug]
-        );
-
-        if (categoryResult.rows.length === 0) {
-          continue;
-        }
-
-        const existingProduct = await pool.query(
-          'SELECT 1 FROM products WHERE name = $1 LIMIT 1',
-          [product.name]
-        );
-
-        if (existingProduct.rows.length > 0) {
-          continue;
-        }
-
-        await pool.query(
-          `
-            INSERT INTO products (
-              name,
-              description,
-              price,
-              stock_quantity,
-              category_id,
-              image_url
-            )
-            VALUES ($1, $2, $3, $4, $5, $6);
-          `,
-          [
-            product.name,
-            product.description,
-            product.price,
-            product.stock_quantity,
-            categoryResult.rows[0].id,
-            product.image_url,
-          ]
-        );
+      if (categoryResult.rows.length === 0) {
+        continue;
       }
+
+      const existingProduct = await pool.query(
+        'SELECT 1 FROM products WHERE name = $1 LIMIT 1',
+        [product.name]
+      );
+
+      if (existingProduct.rows.length > 0) {
+        continue;
+      }
+
+      await pool.query(
+        `
+          INSERT INTO products (
+            name,
+            description,
+            price,
+            compare_at_price,
+            stock_quantity,
+            category_id,
+            image_url
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7);
+        `,
+        [
+          product.name,
+          product.description,
+          product.price,
+          product.compare_at_price || null,
+          product.stock_quantity,
+          categoryResult.rows[0].id,
+          product.image_url,
+        ]
+      );
     }
   }
 }

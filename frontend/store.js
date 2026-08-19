@@ -9,6 +9,144 @@
   const CART_KEY = 'cyllux_cart';
   const WISHLIST_KEY = 'cyllux_wishlist';
   const ORDERS_KEY = 'cyllux_orders';
+  const AUTH_TOKEN_KEY = 'cyllux_auth_token';
+  const USER_PROFILE_KEY = 'cyllux_user_profile';
+  const PRODUCTS_SEED_KEY = 'cyllux_products_seeded';
+  const API_TIMEOUT_MS = 8000;
+  let authExpiryTimer = null;
+
+  const API_BASE = (() => {
+    if (window.CYLLUX_API_BASE) {
+      return String(window.CYLLUX_API_BASE).replace(/\/$/, '');
+    }
+
+    return 'http://localhost:5000/api';
+  })();
+
+  function makeSeedArtwork(title, startColor, endColor, accentColor) {
+    const safeTitle = String(title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="${safeTitle}">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${startColor}" />
+            <stop offset="100%" stop-color="${endColor}" />
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="${accentColor}" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="800" height="800" fill="url(#bg)" />
+        <circle cx="580" cy="170" r="170" fill="url(#glow)" />
+        <circle cx="170" cy="620" r="140" fill="${accentColor}" opacity="0.18" />
+        <path d="M120 560 C240 470, 360 450, 520 500 S 690 620, 730 540" stroke="#ffffff" stroke-opacity="0.18" stroke-width="18" fill="none" stroke-linecap="round" />
+        <text x="72" y="150" fill="#ffffff" fill-opacity="0.92" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="800">${safeTitle}</text>
+        <text x="72" y="218" fill="#ffffff" fill-opacity="0.7" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500">Cyllux Signature</text>
+      </svg>
+    `;
+
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+  }
+
+  const DEFAULT_PRODUCTS = [
+    {
+      id: 'seed-astra-lounge-chair',
+      name: 'Astra Lounge Chair',
+      description: 'Boucle lounge chair with walnut arms and a soft, low-slung silhouette.',
+      price: 420,
+      compareAtPrice: 560,
+      category: 'living room furniture',
+      stock: 9,
+      featured: true,
+      image: makeSeedArtwork('Astra Lounge Chair', '#101827', '#0f766e', '#22c55e'),
+      createdAt: Date.now() - 8000
+    },
+    {
+      id: 'seed-linen-cloud-sofa',
+      name: 'Linen Cloud Sofa',
+      description: 'Wide three-seat sofa wrapped in textured linen with deep seating.',
+      price: 980,
+      compareAtPrice: 1200,
+      category: 'living room furniture',
+      stock: 6,
+      featured: true,
+      image: makeSeedArtwork('Linen Cloud Sofa', '#1f2937', '#7c3aed', '#f59e0b'),
+      createdAt: Date.now() - 7000
+    },
+    {
+      id: 'seed-halo-arc-floor-lamp',
+      name: 'Halo Arc Floor Lamp',
+      description: 'Brushed steel arc lamp that brings a warm, gallery-like glow.',
+      price: 180,
+      compareAtPrice: 220,
+      category: 'lighting',
+      stock: 21,
+      featured: true,
+      image: makeSeedArtwork('Halo Arc Floor Lamp', '#111827', '#4b5563', '#fbbf24'),
+      createdAt: Date.now() - 6000
+    },
+    {
+      id: 'seed-mira-marble-side-table',
+      name: 'Mira Marble Side Table',
+      description: 'Compact round side table with a polished stone top and brass base.',
+      price: 295,
+      compareAtPrice: 340,
+      category: 'living room furniture',
+      stock: 14,
+      featured: true,
+      image: makeSeedArtwork('Mira Marble Side Table', '#312e81', '#1e3a8a', '#60a5fa'),
+      createdAt: Date.now() - 5000
+    },
+    {
+      id: 'seed-nimbus-smart-speaker',
+      name: 'Nimbus Smart Speaker',
+      description: 'Room-filling audio with a fabric shell and voice control built in.',
+      price: 149,
+      compareAtPrice: 179,
+      category: 'tech & gadgets',
+      stock: 18,
+      featured: true,
+      image: makeSeedArtwork('Nimbus Smart Speaker', '#0f172a', '#0ea5e9', '#38bdf8'),
+      createdAt: Date.now() - 4000
+    },
+    {
+      id: 'seed-solstice-desk-lamp',
+      name: 'Solstice Desk Lamp',
+      description: 'Adjustable LED desk lamp with touch dimming and a matte finish.',
+      price: 128,
+      compareAtPrice: 156,
+      category: 'lighting',
+      stock: 26,
+      featured: false,
+      image: makeSeedArtwork('Solstice Desk Lamp', '#3f3f46', '#a16207', '#f97316'),
+      createdAt: Date.now() - 3000
+    },
+    {
+      id: 'seed-drift-nightstand',
+      name: 'Drift Nightstand',
+      description: 'Slim bedside table with a drawer and a clean ash wood finish.',
+      price: 210,
+      compareAtPrice: 260,
+      category: 'bedroom furniture',
+      stock: 11,
+      featured: false,
+      image: makeSeedArtwork('Drift Nightstand', '#064e3b', '#14532d', '#34d399'),
+      createdAt: Date.now() - 2000
+    },
+    {
+      id: 'seed-pulse-charging-dock',
+      name: 'Pulse Charging Dock',
+      description: 'Minimal wireless charging dock for phones, earbuds, and daily carry.',
+      price: 89,
+      compareAtPrice: 110,
+      category: 'tech & gadgets',
+      stock: 33,
+      featured: false,
+      image: makeSeedArtwork('Pulse Charging Dock', '#7c2d12', '#be123c', '#fb7185'),
+      createdAt: Date.now() - 1000
+    }
+  ];
 
   // ---------- low level storage helpers ----------
   function readJSON(key, fallback) {
@@ -33,6 +171,381 @@
     }
   }
 
+  function readText(key) {
+    try {
+      return localStorage.getItem(key) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function writeText(key, value) {
+    try {
+      if (value) {
+        localStorage.setItem(key, String(value));
+      } else {
+        localStorage.removeItem(key);
+      }
+    } catch (e) {
+      console.error('CylluxStore: failed to write text', key, e);
+    }
+  }
+
+  function decodeJwtPayload(token) {
+    if (!token || typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4 || 4)) % 4);
+      const json = atob(padded);
+      return JSON.parse(json);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function getTokenExpiryMs(token) {
+    const payload = decodeJwtPayload(token);
+    if (!payload || !payload.exp) return null;
+    return payload.exp * 1000;
+  }
+
+  function isTokenExpired(token) {
+    const expiresAt = getTokenExpiryMs(token);
+    return !!(expiresAt && Date.now() >= expiresAt);
+  }
+
+  function hashString(value) {
+    let hash = 0;
+    const input = String(value || '');
+    for (let i = 0; i < input.length; i += 1) {
+      hash = ((hash << 5) - hash + input.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash);
+  }
+
+  function getDisplayName(user) {
+    if (!user) return 'Cyllux';
+    return String(user.name || user.email || 'Cyllux').trim() || 'Cyllux';
+  }
+
+  function getUserAvatarUrl(user) {
+    if (!user) return '';
+
+    const explicit = user.avatarUrl
+      || user.avatar_url
+      || user.profileImage
+      || user.profile_image
+      || user.photo
+      || user.image_url
+      || user.image;
+
+    if (explicit) {
+      return String(explicit);
+    }
+
+    const displayName = getDisplayName(user);
+    const words = displayName.split(/\s+/).filter(Boolean);
+    const first = (words[0] && words[0][0]) || 'C';
+    const second = (words[1] && words[1][0]) || ((words[0] && words[0][1]) || 'Y');
+    const initials = (first + second).toUpperCase();
+    const seed = `${displayName}|${user.email || ''}`;
+    const palettes = [
+      ['#111827', '#4f46e5'],
+      ['#0f172a', '#0f766e'],
+      ['#1f2937', '#ca8a04'],
+      ['#312e81', '#ec4899'],
+      ['#064e3b', '#16a34a'],
+      ['#3f3f46', '#ea580c'],
+    ];
+    const palette = palettes[hashString(seed) % palettes.length];
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="${displayName}">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${palette[0]}"/>
+            <stop offset="100%" stop-color="${palette[1]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="128" height="128" rx="64" fill="url(#g)"/>
+        <circle cx="64" cy="54" r="24" fill="rgba(255,255,255,0.18)"/>
+        <path d="M28 112c8-22 26-34 36-34s28 12 36 34" fill="rgba(255,255,255,0.18)"/>
+        <text x="64" y="74" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#fff" letter-spacing="1">${initials}</text>
+      </svg>
+    `.trim();
+
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function normalizeStoredUser(user) {
+    if (!user) return null;
+
+    const normalized = Object.assign({}, user);
+    const avatarUrl = getUserAvatarUrl(normalized);
+    if (avatarUrl) {
+      normalized.avatarUrl = avatarUrl;
+      normalized.avatar_url = avatarUrl;
+    }
+
+    return normalized;
+  }
+
+  function scheduleAuthExpiryLogout() {
+    if (authExpiryTimer) {
+      clearTimeout(authExpiryTimer);
+      authExpiryTimer = null;
+    }
+
+    const token = readText(AUTH_TOKEN_KEY);
+    const expiresAt = getTokenExpiryMs(token);
+    if (!expiresAt) return;
+
+    const delay = Math.max(expiresAt - Date.now(), 0);
+    authExpiryTimer = setTimeout(() => {
+      clearAuthToken();
+      renderUserShell();
+      if (typeof window.showToast === 'function') {
+        window.showToast('Your session expired. Please sign in again.');
+      }
+    }, delay);
+  }
+
+  function renderUserShell() {
+    const user = getStoredUser();
+    const avatarUrl = user ? getUserAvatarUrl(user) : '';
+    const displayName = user ? getDisplayName(user) : 'Account';
+    const altText = user ? `${displayName} profile image` : 'Account';
+    const accountLinks = document.querySelectorAll('a[href="account.html"][aria-label="Account"], a[href="./account.html"][aria-label="Account"]');
+
+    accountLinks.forEach((link) => {
+      if (!link) return;
+
+      if (avatarUrl) {
+        link.style.padding = '0';
+        link.style.overflow = 'hidden';
+        link.innerHTML = '<img class="cy-user-avatar" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;" src="' + avatarUrl + '" alt="' + altText + '">';
+      } else {
+        link.style.padding = '';
+        link.style.overflow = '';
+        link.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      }
+    });
+
+    const accountAvatar = document.getElementById('accountAvatar');
+    if (accountAvatar) {
+      if (avatarUrl) {
+        accountAvatar.innerHTML = '<img class="cy-user-avatar" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;" src="' + avatarUrl + '" alt="' + altText + '">';
+      } else {
+        accountAvatar.textContent = 'G';
+      }
+    }
+
+    const sidebarName = document.getElementById('sidebarAccountName');
+    if (sidebarName && user) {
+      sidebarName.textContent = displayName;
+    }
+
+    const sidebarEmail = document.getElementById('sidebarAccountEmail');
+    if (sidebarEmail && user) {
+      sidebarEmail.textContent = user.email || '';
+    }
+  }
+
+  function getAuthToken() {
+    const token = readText(AUTH_TOKEN_KEY);
+    if (!token) return '';
+
+    if (isTokenExpired(token)) {
+      clearAuthToken();
+      return '';
+    }
+
+    return token;
+  }
+
+  function setAuthToken(token) {
+    writeText(AUTH_TOKEN_KEY, token);
+    scheduleAuthExpiryLogout();
+  }
+
+  function clearAuthToken() {
+    writeText(AUTH_TOKEN_KEY, '');
+    writeText(USER_PROFILE_KEY, '');
+    if (authExpiryTimer) {
+      clearTimeout(authExpiryTimer);
+      authExpiryTimer = null;
+    }
+  }
+
+  function getStoredUser() {
+    const stored = readJSON(USER_PROFILE_KEY, null);
+    if (!stored) return null;
+
+    const normalized = normalizeStoredUser(stored);
+    if (normalized && (normalized.avatarUrl !== stored.avatarUrl || normalized.avatar_url !== stored.avatar_url)) {
+      writeJSON(USER_PROFILE_KEY, normalized);
+    }
+
+    return normalized;
+  }
+
+  function saveStoredUser(user) {
+    const normalized = normalizeStoredUser(user);
+    writeJSON(USER_PROFILE_KEY, normalized || null);
+    return normalized;
+  }
+
+  function normalizeProduct(product) {
+    if (!product) return null;
+
+    const createdAt = product.created_at
+      ? new Date(product.created_at).getTime()
+      : (product.createdAt || Date.now());
+    const price = Number(product.price || 0);
+    const stock = Number(
+      product.stock_quantity != null
+        ? product.stock_quantity
+        : (product.stock != null ? product.stock : 0)
+    );
+    const compareAtPrice = product.compare_at_price != null
+      ? Number(product.compare_at_price)
+      : (product.compareAtPrice != null ? Number(product.compareAtPrice) : null);
+    const category = (product.category_name || product.category || 'Uncategorized').trim();
+
+    return {
+      id: String(product.id),
+      backendId: Number(product.id) || product.id,
+      name: product.name || '',
+      description: product.description || '',
+      price: Number.isFinite(price) ? price : 0,
+      compareAtPrice: Number.isFinite(compareAtPrice) ? compareAtPrice : null,
+      category: category,
+      stock: Number.isFinite(stock) ? stock : 0,
+      image: product.image_url || product.image || '',
+      featured: Boolean(product.featured),
+      createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+    };
+  }
+
+  function normalizeProducts(products) {
+    return (Array.isArray(products) ? products : [])
+      .map(normalizeProduct)
+      .filter(Boolean);
+  }
+
+  function normalizeOrder(order) {
+    if (!order) return null;
+
+    const items = Array.isArray(order.items) ? order.items : [];
+
+    return {
+      id: order.id,
+      date: order.created_at || order.date || new Date().toISOString(),
+      items: items.map((item) => ({
+        productId: String(item.product_id || item.productId || item.id || ''),
+        name: item.name || '',
+        price: Number(item.unit_price || item.price || 0),
+        qty: Number(item.quantity || item.qty || 1),
+      })),
+      subtotal: Number(order.total_amount || order.subtotal || 0),
+      shipping: Number(order.shipping || 0),
+      tax: Number(order.tax || 0),
+      discount: Number(order.discount || 0),
+      total: Number(order.total_amount || order.total || 0),
+      status: order.status || 'Processing',
+    };
+  }
+
+  function normalizeOrders(orders) {
+    return (Array.isArray(orders) ? orders : [])
+      .map(normalizeOrder)
+      .filter(Boolean);
+  }
+
+  async function apiRequest(path, options) {
+    const requestOptions = options || {};
+    const headers = Object.assign({
+      Accept: 'application/json',
+    }, requestOptions.headers || {});
+
+    let body = requestOptions.body;
+    if (body && typeof body === 'object' && !(body instanceof FormData)) {
+      if (!headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      body = JSON.stringify(body);
+    }
+
+    const shouldAttachAuth = requestOptions.auth !== false;
+    const token = shouldAttachAuth ? getAuthToken() : '';
+    if (token) {
+      headers.Authorization = 'Bearer ' + token;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(API_BASE + path, Object.assign({}, requestOptions, {
+        headers,
+        body,
+        signal: controller.signal,
+      }));
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (jsonError) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        const message = (payload && (payload.message || payload.error)) || ('Request failed with status ' + response.status);
+        const error = new Error(message);
+        error.status = response.status;
+        error.payload = payload;
+        throw error;
+      }
+
+      return payload;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function resolveCategoryId(categoryLabel) {
+    const label = String(categoryLabel || '').trim().toLowerCase();
+    if (!label) return null;
+
+    try {
+      const data = await apiRequest('/categories', { auth: false });
+      const categories = Array.isArray(data && data.data) ? data.data : (Array.isArray(data && data.categories) ? data.categories : []);
+      const normalized = label.replace(/[^a-z0-9]+/g, '-');
+
+      const exact = categories.find((category) => {
+        const slug = String(category.slug || '').toLowerCase();
+        const name = String(category.name || '').toLowerCase();
+        return slug === normalized || name === label;
+      });
+
+      if (exact) {
+        return exact.id;
+      }
+
+      const loose = categories.find((category) => {
+        const slug = String(category.slug || '').toLowerCase();
+        const name = String(category.name || '').toLowerCase();
+        return slug.includes(normalized) || normalized.includes(slug) || name.includes(label) || label.includes(name);
+      });
+
+      return loose ? loose.id : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   // ---------- products ----------
   function getProducts() {
     return readJSON(PRODUCTS_KEY, []);
@@ -40,6 +553,16 @@
 
   function saveProducts(products) {
     writeJSON(PRODUCTS_KEY, products);
+  }
+
+  function seedDefaultProducts() {
+    const products = getProducts();
+    if (products.length) return products;
+    if (readText(PRODUCTS_SEED_KEY) === '1') return products;
+
+    saveProducts(DEFAULT_PRODUCTS.slice());
+    writeText(PRODUCTS_SEED_KEY, '1');
+    return getProducts();
   }
 
   function getProduct(id) {
@@ -69,6 +592,68 @@
   function deleteProduct(id) {
     const products = getProducts().filter(p => p.id !== id);
     saveProducts(products);
+  }
+
+  async function fetchProductsFromApi() {
+    try {
+      const data = await apiRequest('/products', { auth: false });
+      const rawProducts = data && Array.isArray(data.products) ? data.products : (data && data.data && Array.isArray(data.data.products) ? data.data.products : []);
+      const products = normalizeProducts(rawProducts);
+      if (products.length) {
+        saveProducts(products);
+        return products;
+      }
+      return getProducts();
+    } catch (error) {
+      return getProducts();
+    }
+  }
+
+  async function createProductApi(product) {
+    const categoryId = await resolveCategoryId(product.category);
+    const payload = {
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      stock_quantity: product.stock,
+      category_id: categoryId,
+      image_url: product.image || null,
+    };
+
+    const data = await apiRequest('/products', {
+      method: 'POST',
+      body: payload,
+    });
+
+    await fetchProductsFromApi();
+    return data && data.product ? normalizeProduct(data.product) : null;
+  }
+
+  async function updateProductApi(id, product) {
+    const categoryId = await resolveCategoryId(product.category);
+    const payload = {
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      stock_quantity: product.stock,
+      category_id: categoryId,
+      image_url: product.image || null,
+    };
+
+    const data = await apiRequest('/products/' + id, {
+      method: 'PUT',
+      body: payload,
+    });
+
+    await fetchProductsFromApi();
+    return data && data.product ? normalizeProduct(data.product) : null;
+  }
+
+  async function deleteProductApi(id) {
+    await apiRequest('/products/' + id, {
+      method: 'DELETE',
+    });
+    await fetchProductsFromApi();
   }
 
   function getCategories() {
@@ -186,9 +771,137 @@
     writeJSON(ORDERS_KEY, orders);
   }
 
-  function placeOrder() {
+  async function syncOrdersFromApi() {
+    try {
+      const data = await apiRequest('/orders');
+      const rawOrders = data && Array.isArray(data.orders) ? data.orders : (data && data.data && Array.isArray(data.data.orders) ? data.data.orders : []);
+      const orders = normalizeOrders(rawOrders);
+      saveOrders(orders);
+      return orders;
+    } catch (error) {
+      return getOrders();
+    }
+  }
+
+  async function syncUserFromApi() {
+    try {
+      const data = await apiRequest('/users/me');
+      const user = data && data.user ? data.user : (data && data.data && data.data.user ? data.data.user : null);
+      if (user) {
+        saveStoredUser(user);
+      }
+      return user;
+    } catch (error) {
+      if (error && error.status === 401) {
+        clearAuthToken();
+        renderUserShell();
+        return null;
+      }
+      return getStoredUser();
+    }
+  }
+
+  async function login(email, password) {
+    const data = await apiRequest('/auth/login', {
+      method: 'POST',
+      auth: false,
+      body: { email: email, password: password },
+    });
+
+    const payload = data && data.data ? data.data : data;
+    if (payload && payload.token) {
+      setAuthToken(payload.token);
+    }
+    if (payload && payload.user) {
+      saveStoredUser(payload.user);
+    }
+
+    await syncOrdersFromApi();
+    renderUserShell();
+    return payload;
+  }
+
+  async function register(name, email, password) {
+    const data = await apiRequest('/auth/register', {
+      method: 'POST',
+      auth: false,
+      body: { name: name, email: email, password: password },
+    });
+
+    const payload = data && data.data ? data.data : data;
+    if (payload && payload.token) {
+      setAuthToken(payload.token);
+    }
+    if (payload && payload.user) {
+      saveStoredUser(payload.user);
+    }
+
+    await syncOrdersFromApi();
+    renderUserShell();
+    return payload;
+  }
+
+  function logout() {
+    clearAuthToken();
+    renderUserShell();
+  }
+
+  async function initializePayment(orderId) {
+    const data = await apiRequest('/payments/initialize', {
+      method: 'POST',
+      body: { order_id: orderId },
+    });
+
+    return data && data.data ? data.data : data;
+  }
+
+  async function placeOrder(shippingAddress, options = {}) {
+    const requireBackend = Boolean(options.requireBackend);
     const details = getCartDetails();
     if (!details.length) return null;
+    const token = getAuthToken();
+
+    if (token) {
+      try {
+        const data = await apiRequest('/orders', {
+          method: 'POST',
+          body: {
+            items: details.map((entry) => ({
+              product_id: Number(entry.productId),
+              quantity: entry.qty,
+            })),
+            shipping_address: shippingAddress || 'Shipping address not provided',
+          },
+        });
+
+        const order = data && data.data ? data.data.order : data.order;
+        const normalizedOrder = normalizeOrder(order);
+        if (normalizedOrder) {
+          const orders = getOrders().filter((entry) => String(entry.id) !== String(normalizedOrder.id));
+          orders.unshift(normalizedOrder);
+          saveOrders(orders);
+        }
+
+        saveCart([]);
+        activePromoRate = 0;
+        return normalizedOrder ? normalizedOrder.id : null;
+      } catch (error) {
+        console.error('CylluxStore: backend order failed, falling back locally', error);
+        if (requireBackend) {
+          if (error && error.status === 401) {
+            clearAuthToken();
+          }
+          throw error;
+        }
+      }
+    }
+
+    if (requireBackend) {
+      const authError = new Error('Please sign in to complete payment');
+      authError.code = 'AUTH_REQUIRED';
+      throw authError;
+    }
+
     const subtotal = getCartSubtotal();
     const shipping = 0;
     const tax = +(subtotal * 0.08).toFixed(2);
@@ -210,7 +923,8 @@
       tax: tax,
       discount: discount,
       total: total,
-      status: 'Processing'
+      status: 'Processing',
+      shippingAddress: shippingAddress || '',
     };
 
     const orders = getOrders();
@@ -1006,14 +1720,33 @@
     });
   }
 
+  async function bootstrapRemoteData() {
+    await fetchProductsFromApi();
+
+    if (getAuthToken()) {
+      await Promise.all([
+        syncUserFromApi(),
+        syncOrdersFromApi(),
+      ]);
+    }
+
+    renderUserShell();
+    refreshAllDisplays();
+  }
+
   // ---------- init on every page ----------
   document.addEventListener('DOMContentLoaded', function () {
+    getAuthToken();
+    renderUserShell();
+    scheduleAuthExpiryLogout();
+    seedDefaultProducts();
     renderProductGrid();
     refreshCartBadges();
     renderSearchSuggestions();
     wireSearchInput();
     renderCollectionCounts();
     initCurrency();
+    bootstrapRemoteData();
   });
 
   // ---------- public API ----------
@@ -1025,10 +1758,14 @@
     // wishlist
     getWishlist, toggleWishlist,
     // orders
-    getOrders, placeOrder,
+    getOrders, placeOrder, initializePayment, syncOrdersFromApi,
     // rendering
     renderProductGrid, renderCartDrawer, renderCartPage, renderCheckoutSummary, updateCheckoutTotals,
     renderAccountOverview, refreshCartBadges, renderCollectionCounts,
+    // auth / api
+    getAuthToken, setAuthToken, clearAuthToken, getStoredUser, saveStoredUser, login, register, logout,
+    fetchProductsFromApi, createProductApi, updateProductApi, deleteProductApi, syncUserFromApi, apiRequest, resolveCategoryId,
+    getUserAvatarUrl, renderUserShell,
     // currency
     getCurrentCurrency, setCurrency, SUPPORTED_CURRENCIES,
     // utils

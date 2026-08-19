@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Payment - Cyllux</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at top, rgba(0,0,0,0.08), transparent 35%),
+        linear-gradient(180deg, #f7f4ef 0%, #efe8dc 100%);
+    }
+    .verify-shell {
+      width: min(640px, calc(100vw - 32px));
+      padding: 32px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .verify-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,0.06);
+    }
+    .verify-title {
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.05;
+      margin: 0 0 14px;
+    }
+    .verify-copy {
+      margin: 0 auto 24px;
+      max-width: 44ch;
+      color: var(--color-text-secondary, #555);
+    }
+    .verify-meta {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--color-text-secondary, #555);
+    }
+    .verify-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .verify-status {
+      margin: 0 0 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <main class="verify-shell">
+    <div class="verify-badge" id="verifyBadge">…</div>
+    <p class="verify-status" id="verifyStatus">Verifying payment</p>
+    <h1 class="verify-title" id="verifyTitle">Please wait</h1>
+    <p class="verify-copy" id="verifyCopy">We are confirming your payment with the gateway.</p>
+    <div class="verify-meta" id="verifyMeta"></div>
+    <div class="verify-actions" id="verifyActions"></div>
+  </main>
+
+  <script src="../store.js"></script>
+  <script src="../main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function () {
+      const params = new URLSearchParams(window.location.search);
+      const reference = params.get('reference') || params.get('trxref') || params.get('ref');
+      const badge = document.getElementById('verifyBadge');
+      const status = document.getElementById('verifyStatus');
+      const title = document.getElementById('verifyTitle');
+      const copy = document.getElementById('verifyCopy');
+      const meta = document.getElementById('verifyMeta');
+      const actions = document.getElementById('verifyActions');
+      const currentUrl = window.location.pathname + window.location.search;
+
+      function setActions(html) {
+        actions.innerHTML = html;
+      }
+
+      function loginUrl() {
+        const url = new URL('../account.html', window.location.href);
+        url.searchParams.set('returnTo', currentUrl);
+        return url.toString();
+      }
+
+      if (!reference) {
+        badge.textContent = '!';
+        status.textContent = 'Missing reference';
+        title.textContent = 'We could not verify this payment';
+        copy.textContent = 'The payment reference was not provided by the gateway.';
+        setActions(
+          '<a class="btn btn-primary" href="../checkout.html">Back to checkout</a>' +
+          '<a class="btn btn-outline" href="../shop.html">Continue shopping</a>'
+        );
+        return;
+      }
+
+      meta.innerHTML = '<div>Reference: <strong>' + reference + '</strong></div>';
+
+      try {
+        const response = await CylluxStore.apiRequest('/payments/verify/' + encodeURIComponent(reference));
+        const payment = response && response.payment ? response.payment : null;
+        badge.textContent = '✓';
+        status.textContent = 'Payment confirmed';
+        title.textContent = 'Your order is paid';
+        copy.textContent = 'Thanks for your purchase. Your order has been updated and is ready for fulfillment.';
+        if (payment && payment.reference) {
+          meta.innerHTML = '<div>Reference: <strong>' + payment.reference + '</strong></div>' +
+            '<div>Status: <strong>' + payment.status + '</strong></div>';
+        }
+        setActions(
+          '<a class="btn btn-primary" href="../account.html">Go to account</a>' +
+          '<a class="btn btn-outline" href="../shop.html">Continue shopping</a>'
+        );
+      } catch (error) {
+        const isAuthError = error && error.status === 401;
+        badge.textContent = isAuthError ? '!' : '×';
+        status.textContent = isAuthError ? 'Sign in required' : 'Verification failed';
+        title.textContent = isAuthError ? 'Log in to finish payment verification' : 'We could not verify your payment';
+        copy.textContent = isAuthError
+          ? 'Your browser session still needs to be signed in before we can confirm the payment.'
+          : (error && error.message) ? error.message : 'Something went wrong while checking your transaction.';
+        setActions(
+          (isAuthError
+            ? '<a class="btn btn-primary" href="' + loginUrl() + '">Sign in</a>'
+            : '<a class="btn btn-primary" href="' + window.location.href + '">Try again</a>') +
+          '<a class="btn btn-outline" href="../shop.html">Continue shopping</a>'
+        );
+      }
+    });
+  </script>
+</body>
+</html>

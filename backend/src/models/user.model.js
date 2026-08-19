@@ -1,16 +1,19 @@
 const { pool } = require('../config/db');
 
 async function findUserByEmail(email) {
-  const result = await pool.query('SELECT * FROM users WHERE email = $1 LIMIT 1', [email]);
+  const result = await pool.query(
+    'SELECT id, name, email, password_hash, role, avatar_url, created_at FROM users WHERE email = $1 LIMIT 1',
+    [email]
+  );
   return result.rows[0] || null;
 }
 
-async function createUser({ name, email, passwordHash, role = 'customer' }) {
+async function createUser({ name, email, passwordHash, role = 'customer', avatarUrl = null }) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, name, email, role, created_at`,
-    [name, email, passwordHash, role]
+    `INSERT INTO users (name, email, password_hash, role, avatar_url)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, name, email, role, avatar_url, created_at`,
+    [name, email, passwordHash, role, avatarUrl]
   );
 
   return result.rows[0];
@@ -18,7 +21,7 @@ async function createUser({ name, email, passwordHash, role = 'customer' }) {
 
 async function getUserById(id) {
   const result = await pool.query(
-    'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, avatar_url, created_at FROM users WHERE id = $1',
     [id]
   );
   return result.rows[0] || null;
@@ -38,7 +41,7 @@ async function updateProfile(id, fields) {
 
   const result = await pool.query(
     `UPDATE users SET ${setClause} WHERE id = $${keys.length + 1}
-     RETURNING id, name, email, role, created_at`,
+     RETURNING id, name, email, role, avatar_url, created_at`,
     [...values, id]
   );
 

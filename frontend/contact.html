@@ -209,7 +209,9 @@
   <script>
     document.getElementById('contactForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      showToast('Message sent! We will get back to you within 24 hours.');
+      if (typeof window.showToast === 'function') {
+        window.showToast('Message sent! We will get back to you within 24 hours.');
+      }
       this.reset();
     });
   </script>

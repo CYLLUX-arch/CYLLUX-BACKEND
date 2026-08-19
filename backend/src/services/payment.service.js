@@ -9,7 +9,7 @@ function buildCallbackUrl() {
     return undefined;
   }
 
-  return `${process.env.CLIENT_URL.replace(/\/$/, '')}/payment/verify`;
+  return `${process.env.CLIENT_URL.replace(/\/$/, '')}/payment/verify.html`;
 }
 
 async function parsePaystackResponse(response) {
